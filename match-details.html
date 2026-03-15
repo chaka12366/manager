@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match Details — Football Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Bebas+Neue&family=Lato:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="match.css">
+
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="back-link" onclick="goBack()">
+    <i class="bi bi-chevron-left"></i>
+    Back
+  </button>
+  <div class="topbar-breadcrumb" id="topbarBreadcrumb">Match Details</div>
+  <div class="topbar-brand">
+    <div class="brand-badge"><i class="bi bi-soccer"></i></div>
+    <div class="brand-label">Football Tracker</div>
+  </div>
+</div>
+
+<div class="md-container">
+
+  <!-- HERO SCORE CARD -->
+  <div class="hero-card">
+    <div class="match-meta-bar">
+      <div class="match-comp" id="mdSub">—</div>
+      <div class="match-status-pill msp-up" id="mdStatus">UPCOMING</div>
+    </div>
+
+    <div class="score-section">
+      <div class="score-team">
+        <div class="score-team-logo" id="mdHomeTeamLogo" style="background:#444;"></div>
+        <div class="score-team-name" id="mdHomeTeamName">—</div>
+        <div class="score-team-sub">Home</div>
+      </div>
+      <div class="score-center">
+        <div class="score-digits">
+          <div class="score-num" id="mdHomeScore">—</div>
+          <div class="score-dash">—</div>
+          <div class="score-num" id="mdAwayScore">—</div>
+        </div>
+        <div class="score-pens" id="mdPensDisplay" style="display:none;"></div>
+        <div class="score-time" id="mdTitle">Loading...</div>
+      </div>
+      <div class="score-team">
+        <div class="score-team-logo" id="mdAwayTeamLogo" style="background:#444;"></div>
+        <div class="score-team-name" id="mdAwayTeamName">—</div>
+        <div class="score-team-sub">Away</div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-cell">
+        <div class="info-cell-label">Round</div>
+        <div class="info-cell-val" id="mdRound">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-cell-label">Date</div>
+        <div class="info-cell-val" id="mdDate">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-cell-label">Time</div>
+        <div class="info-cell-val" id="mdTime">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-cell-label">Venue</div>
+        <div class="info-cell-val" id="mdVenue">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- START MATCH BUTTON -->
+  <div class="start-btn-wrap" id="mdStartWrap" style="display:none;">
+    <button class="btn-start" id="mdStartBtn" onclick="mdStartMatch()">
+      <i class="bi bi-play-fill"></i>
+      Start Match — Go Live
+    </button>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="action-row">
+    <button class="btn-primary" onclick="mdToggleEdit()">
+      <i class="bi bi-pencil-fill"></i>
+      Edit / Enter Result
+    </button>
+  </div>
+
+  <!-- EDIT FORM -->
+  <div class="edit-card" id="matchEditForm">
+    <div class="card-header">
+      <div>
+        <div class="card-header-title">Edit Result</div>
+        <div class="card-header-sub">Update score, events and status</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="form-section-label" style="margin-bottom:12px;">Match Status</div>
+      <div class="tab-bar">
+        <button class="tab-btn active" id="mdStatusLive" onclick="mdSetStatus('live',this)"><i class="bi bi-record-circle-fill"></i> Mark as Live</button>
+        <button class="tab-btn" id="mdStatusFin"  onclick="mdSetStatus('finished',this)"><i class="bi bi-check-circle-fill"></i> Mark as Finished</button>
+      </div>
+
+      <div class="form-section-label">Score</div>
+      <div class="score-row" style="margin-bottom:20px;">
+        <div class="form-row form-row-inline">
+          <label id="mdHomeScoreLabel">Home Score</label>
+          <input class="form-control score-input" type="number" id="mdHomeScoreInput" min="0" value="0">
+        </div>
+        <div class="score-sep">—</div>
+        <div class="form-row form-row-inline">
+          <label id="mdAwayScoreLabel">Away Score</label>
+          <input class="form-control score-input" type="number" id="mdAwayScoreInput" min="0" value="0">
+        </div>
+      </div>
+
+      <div id="mdPenaltyToggleWrap" style="display:none;">
+        <div class="toggle-row" onclick="mdTogglePenalty()">
+          <span class="toggle-label">Match went to penalty shootout</span>
+          <div class="toggle-switch" id="mdPenToggle"></div>
+        </div>
+      </div>
+      <div id="mdPenaltySection" style="display:none;margin-top:14px;">
+        <div class="penalty-section">
+          <div class="penalty-section-title">
+            <i class="bi bi-hourglass-end"></i>
+            Penalty Shootout
+          </div>
+          <div class="penalty-score-row">
+            <div class="form-row form-row-inline"><label id="mdHomePenLabel">Home Pens</label><input class="form-control penalty-input" type="number" id="mdHomePenInput" min="0" value="0"></div>
+            <div class="score-sep score-sep-lg">—</div>
+            <div class="form-row form-row-inline"><label id="mdAwayPenLabel">Away Pens</label><input class="form-control penalty-input" type="number" id="mdAwayPenInput" min="0" value="0"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-section">
+        <div class="event-header">
+          <div class="form-section-label">Match Events</div>
+          <button class="btn-secondary" style="font-size:.72rem;padding:6px 12px;" onclick="mdAddEvent()">
+            <i class="bi bi-plus-lg"></i>
+            Add Event
+          </button>
+        </div>
+        <div class="event-grid-header">
+          <span class="event-col-label">Min</span>
+          <span class="event-col-label">Type</span>
+          <span class="event-col-label">Player</span>
+          <span class="event-col-label">Team</span>
+          <span></span>
+        </div>
+        <div id="mdEventsList" style="max-height:280px;overflow-y:auto;"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--rail);">
+        <button class="btn-secondary" onclick="mdToggleEdit()">Cancel</button>
+        <button class="btn-primary" onclick="mdSaveResult()">
+          <i class="bi bi-check-lg"></i>
+          Save Result
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENTS TIMELINE CARD -->
+  <div class="events-card">
+    <div class="card-header">
+      <div>
+        <div class="card-header-title">Match Timeline</div>
+        <div class="card-header-sub" id="eventsSubtitle">Goals, cards &amp; incidents</div>
+      </div>
+    </div>
+    <div class="timeline" id="matchEventsCards">
+      <div class="tl-empty">No events recorded yet.</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="shared.js"></script>
+<script src="tournament-manager.js"></script>
+<script src="match-details.js"></script>
+</body>
+</html>

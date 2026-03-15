@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tournament Manager — Football Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Bebas+Neue&family=Lato:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="tournament-manager-ui.css">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+<div class="alert-container" id="alertContainer"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bottom-nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></button>
+    <button class="bottom-nav-item" data-page="groups" onclick="navigate('groups')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Groups</span></button>
+    <button class="bottom-nav-item" data-page="schedule" onclick="navigate('schedule')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Schedule</span><span class="bottom-nav-badge green" id="bnLiveBadge" style="display:none;">L</span></button>
+    <button class="bottom-nav-item" data-page="bracket" onclick="navigate('bracket')">
+      <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg><span>Bracket</span></button>
+  </div>
+</nav>
+<div class="app">
+  <!-- TOPBAR: direct .app child so it's a proper flex row at the top -->
+  <header class="topbar">
+    <button class="topbar-menu-btn" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <div class="topbar-brand">
+      <div class="brand-badge brand-logo"><img src="../assets/images/futlogo.png" alt="Logo"></div>
+      <div class="brand-text"><div class="brand-title">Football Tracker</div><div class="brand-sub">Manager Portal</div></div>
+    </div>
+    <div class="score-strip" id="scoreStrip"></div>
+    <div class="topbar-actions">
+      <div class="topbar-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search teams or matches..." id="searchInput" oninput="handleSearch(this.value)">
+      </div>
+      <div class="topbar-icon" onclick="navigate('schedule')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="notif-dot" id="notifDot" style="display:none;"></span>
+      </div>
+    </div>
+  </header>
+  <!-- TICKER: direct .app child -->
+  <div class="ticker"><span class="ticker-inner" id="tickerContent">⚽ Football Tracker &nbsp;✦&nbsp; Tournament Manager &nbsp;✦&nbsp; Loading... &nbsp;✦&nbsp;</span></div>
+  <!-- APP-BODY: sidebar + main side by side, fills remaining height -->
+  <div class="app-body">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-badge brand-logo"><img src="../assets/images/futlogo.png" alt="Logo"></div>
+      <div class="brand-text"><div class="brand-title">Football Tracker</div><div class="brand-sub">Manager Portal</div></div>
+    </div>
+    <div class="tm-badge">
+      <div class="tm-avatar" id="tmAvatar">C</div>
+      <div class="tm-info"><div class="name" id="tmName">
+      </div><div class="role">Tournament Manager</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item active" href="#" data-page="dashboard" onclick="navigate('dashboard');return false;">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="nav-label">Dashboard</span></a>
+      <div class="nav-section-label">Tournament</div>
+      <a class="nav-item" href="#" data-page="groups" onclick="navigate('groups');return false;">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="nav-label">Groups &amp; Standings</span></a>
+      <a class="nav-item" href="#" data-page="schedule" onclick="navigate('schedule');return false;">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="nav-label">Match Schedule</span><span class="nav-badge" id="navLiveBadge" style="display:none;">LIVE</span></a>
+      <a class="nav-item" href="#" data-page="bracket" onclick="navigate('bracket');return false;">
+        <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+        <span class="nav-label">Bracket View</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-switch-tournament" id="btnSwitchTournament" onclick="switchTournament()" style="display:none;" title="Switch to another tournament">
+        <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>Switch Tournament</button>
+      <button class="btn-logout" onclick="logoutUser()">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button>
+    </div>
+  </aside>
+  <div class="main-content">
+    <div class="breadbar">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div style="color:var(--dim);font-size:.72rem;">·</div>
+      <div class="page-sub" id="pageSub">Tournament overview &amp; controls</div>
+    </div>
+    <div class="page-content">
+      <div class="page active" id="page-dashboard">
+        <div class="phase-track" id="phaseTrack"></div>
+        <div class="stats-scroll-wrap" id="mobileStats"></div>
+        <div class="stats-grid" id="desktopStats"></div>
+        <div class="quick-actions" id="quickActions"></div>
+        <div class="dashboard-grid">
+          <div>
+            <div id="liveBannerWrap"></div>
+            <div class="card">
+              <div class="card-header">
+                <div><div class="card-header-title">Recent Results</div><div class="card-header-sub">Latest completed matches</div></div>
+                <button class="btn-secondary" style="font-size:.72rem;padding:6px 12px;" onclick="navigate('schedule')">All Matches</button>
+              </div>
+              <div id="recentResults"></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-header">
+                <div><div class="card-header-title">Up Next</div><div class="card-header-sub">Upcoming matches</div></div>
+                <span class="badge badge-gray" id="upcomingCount">—</span>
+              </div>
+              <div id="upcomingList"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-header-title">Tournament Info</div></div>
+              <div class="card-body" id="tmInfo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="page" id="page-groups">
+        <div class="section-header" style="margin-bottom:18px;">
+          <div><div class="section-title">Groups &amp; Standings</div><div class="section-sub">Live standings and group match results</div></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn-secondary" id="btnDrawGroups" onclick="openModal('drawGroupsModal')">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Draw Groups</button>
+            <button class="btn-primary" id="btnGenQF" onclick="openGenerateRoundModal('qf')" style="display:none;">
+              <svg viewBox="0 0 24 24"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>Generate QF</button>
+            <button class="btn-primary" id="btnGenSF" onclick="openGenerateRoundModal('sf')" style="display:none;">
+              <svg viewBox="0 0 24 24"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>Generate SF</button>
+            <button class="btn-primary" id="btnGenFinal" onclick="openGenerateRoundModal('final')" style="display:none;">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>Generate Final</button>
+          </div>
+        </div>
+        <div class="group-tabs" id="groupTabs"></div>
+        <div id="groupContent"></div>
+      </div>
+      <div class="page" id="page-schedule">
+        <div class="section-header" style="margin-bottom:16px;">
+          <div><div class="section-title">Match Schedule</div><div class="section-sub">All matches — enter results, mark live or finished</div></div>
+          <span class="badge badge-live" id="liveCountBadge" style="display:none;">0 Live</span>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="filterSchedule('all',this)">All</button>
+          <button class="tab-btn" onclick="filterSchedule('live',this)">🔴 Live</button>
+          <button class="tab-btn" onclick="filterSchedule('upcoming',this)">Upcoming</button>
+          <button class="tab-btn" onclick="filterSchedule('finished',this)">Finished</button>
+        </div>
+        <div id="scheduleList"></div>
+        <div class="mobile-cards" id="scheduleMobile"></div>
+      </div>
+      <div class="page" id="page-bracket">
+        <div class="section-header" style="margin-bottom:18px;">
+          <div><div class="section-title">Tournament Bracket</div><div class="section-sub">Full view — Groups → QF → SF → Final</div></div>
+          <button class="btn-secondary" onclick="renderBracket()">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Refresh</button>
+        </div>
+        <div class="bracket-wrap"><div class="bracket-grid" id="bracketGrid"></div></div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- ENTER RESULT MODAL -->
+<div class="modal-overlay" id="enterResultModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-header-title" id="erTitle">Enter Result</div>
+      <button class="modal-close" onclick="closeModal('enterResultModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--smoke);border:1px solid var(--rail2);border-left:4px solid var(--ice);padding:10px 14px;margin-bottom:16px;">
+        <div style="font-family:'Oswald',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;" id="erMatchMeta">—</div>
+        <div style="font-size:.68rem;color:var(--muted);margin-top:2px;letter-spacing:.08em;" id="erMatchSub">—</div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:16px;">
+        <button class="tab-btn active" id="statusBtnLive" onclick="setMatchStatus('live',this)">🔴 Mark as Live</button>
+        <button class="tab-btn" id="statusBtnFinished" onclick="setMatchStatus('finished',this)">✅ Mark as Finished</button>
+      </div>
+      <div class="form-section-label">Final Score</div>
+      <div class="score-row">
+        <div class="form-row" style="margin:0;"><label id="erHomeLabel">Home Team</label><input class="form-control" type="number" id="erHomeScore" min="0" value="0" style="font-family:'Bebas Neue',sans-serif;font-size:2rem;text-align:center;letter-spacing:.06em;"></div>
+        <div class="score-sep">—</div>
+        <div class="form-row" style="margin:0;"><label id="erAwayLabel">Away Team</label><input class="form-control" type="number" id="erAwayScore" min="0" value="0" style="font-family:'Bebas Neue',sans-serif;font-size:2rem;text-align:center;letter-spacing:.06em;"></div>
+      </div>
+      <div id="penaltyToggleWrap" style="display:none;">
+        <div class="toggle-row" onclick="togglePenalty()"><div class="toggle-switch" id="penToggle"></div><span class="toggle-label">Match went to penalties</span></div>
+      </div>
+      <div class="penalty-section" id="penaltySection" style="display:none;">
+        <div class="penalty-section-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Penalty Shootout</div>
+        <div class="penalty-score-row">
+          <div class="form-row" style="margin:0;"><label id="erHomePenLabel">Home Pens</label><input class="form-control" type="number" id="erHomePen" min="0" value="0" style="text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;"></div>
+          <div class="score-sep" style="padding-top:26px;">—</div>
+          <div class="form-row" style="margin:0;"><label id="erAwayPenLabel">Away Pens</label><input class="form-control" type="number" id="erAwayPen" min="0" value="0" style="text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;"></div>
+        </div>
+      </div>
+      <div class="form-section-label" style="margin-top:16px;">Match Events</div>
+      <div style="display:grid;grid-template-columns:52px 1fr 1fr 1fr 32px;gap:6px;padding:0 2px 6px;margin-bottom:4px;">
+        <span style="font-size:.6rem;font-weight:700;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-family:'Oswald',sans-serif;">Min</span>
+        <span style="font-size:.6rem;font-weight:700;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-family:'Oswald',sans-serif;">Type</span>
+        <span style="font-size:.6rem;font-weight:700;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-family:'Oswald',sans-serif;">Player</span>
+        <span style="font-size:.6rem;font-weight:700;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-family:'Oswald',sans-serif;">Team</span>
+        <span></span>
+      </div>
+      <div id="eventsList" style="max-height:200px;overflow-y:auto;"></div>
+      <button class="btn-secondary" style="width:100%;justify-content:center;margin-top:8px;" onclick="addEvent()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Event</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('enterResultModal')">Cancel</button>
+      <button class="btn-primary blue" onclick="saveResult()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Save Result</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAW GROUPS MODAL -->
+<div class="modal-overlay" id="drawGroupsModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-header-title">Draw Groups</div>
+      <button class="modal-close" onclick="closeModal('drawGroupsModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px;line-height:1.7;">Click <strong style="color:var(--white);">Auto Draw</strong> to randomly assign all enrolled teams to groups. This generates all group stage matches automatically.</p>
+      <div class="draw-group-grid" id="drawGroupPreview"></div>
+      <div style="background:var(--ice-dim);border:1px solid rgba(0,212,255,.2);border-left:4px solid var(--ice);padding:10px 14px;font-size:.78rem;color:var(--ice2);">
+        <strong>After draw:</strong> All group stage matches will be generated. The Organizer schedules dates, times, and venues.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('drawGroupsModal')">Cancel</button>
+      <button class="btn-secondary" onclick="previewDraw()"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>Re-Draw</button>
+      <button class="btn-primary" onclick="confirmDraw()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Confirm Draw</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATE ROUND MODAL -->
+<div class="modal-overlay" id="generateRoundModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-title" id="genRoundTitle">Generate Quarter-Finals</div>
+      <button class="modal-close" onclick="closeModal('generateRoundModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px;line-height:1.7;" id="genRoundDesc">Based on final group standings, these QF matchups will be created:</p>
+      <div id="genRoundMatchups"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('generateRoundModal')">Cancel</button>
+      <button class="btn-primary" onclick="confirmGenerateRound()"><svg viewBox="0 0 24 24"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>Generate Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW EVENTS MODAL -->
+<div class="modal-overlay" id="viewEventsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-title">Match Details</div>
+      <button class="modal-close" onclick="closeModal('viewEventsModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="viewEventsBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('viewEventsModal')">Close</button>
+      <button class="btn-primary blue" id="viewEventsEditBtn">Edit Result</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tournament Picker Overlay -->
+<div id="tournamentPickerOverlay" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);align-items:center;justify-content:center;">
+  <div style="background:var(--surface,#1a1a2e);border:1px solid var(--border,#2a2a4a);border-radius:12px;padding:28px 24px;max-width:400px;width:90%;max-height:80vh;overflow-y:auto;">
+    <h3 style="margin:0 0 6px;font-size:1.1rem;">Select Tournament</h3>
+    <p style="margin:0 0 20px;font-size:.82rem;color:var(--dim,#888);">You are assigned to multiple tournaments. Choose one to manage:</p>
+    <div id="tournamentPickerList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<style>
+.tp-btn {
+  display:flex;flex-direction:column;align-items:flex-start;
+  width:100%;padding:14px 16px;border-radius:8px;
+  border:1px solid var(--border,#2a2a4a);
+  background:var(--surface2,#14142a);cursor:pointer;text-align:left;
+  transition:background .15s,border-color .15s;
+}
+.tp-btn:hover{background:var(--primary,#4f46e5);border-color:var(--primary,#4f46e5);}
+.tp-name{font-size:.95rem;font-weight:600;color:var(--text,#e8e8f0);}
+.tp-meta{font-size:.75rem;color:var(--dim,#888);margin-top:3px;}
+.btn-switch-tournament {
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:8px 12px;border-radius:6px;border:1px solid var(--border,#2a2a4a);
+  background:transparent;cursor:pointer;font-size:.82rem;color:var(--dim,#888);
+  margin-bottom:8px;transition:background .15s;
+}
+.btn-switch-tournament:hover{background:var(--surface2,#14142a);color:var(--text,#e8e8f0);}
+.btn-switch-tournament svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/session-helper.js"></script>
+<script>SessionHelper.validateDashboardAccess('tournament_manager');</script>
+
+<script src="tournament-manager-api.js"></script>
+<script src="tournament-manager.js"></script>
+<script>
+async function switchTournament() {
+  // Clear cached ID and reload — will re-detect all assignments
+  sessionStorage.removeItem('activeTournamentId');
+  localStorage.removeItem('activeTournamentId');
+  const assigned = await fetchAllAssignedTournaments();
+  if (assigned && assigned.length > 1) {
+    showTournamentPicker(assigned);
+  } else if (assigned && assigned.length === 1) {
+    sessionStorage.setItem('activeTournamentId', String(assigned[0].id));
+    window.location.reload();
+  }
+}
+</script>
+</html>
